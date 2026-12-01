@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEM зерттеушілер жолы — интерактивті ғылыми жоба</title>
+<style>
+:root{
+  --bg:#f7fbff; --card:#fff; --ink:#17324a; --muted:#61778b; --line:#d8e6ef;
+  --blue:#2b6ea5; --green:#4e8d63; --teal:#3f9a9a; --yellow:#d7a83f; --soft:#edf6fb;
+  --shadow:0 16px 40px rgba(29,74,107,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#fbfdff,#f3f8fb);color:var(--ink)}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+.container{width:min(1180px,92%);margin:auto}
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.brand{font-weight:900;display:flex;align-items:center;gap:10px}
+.atom{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--teal));color:white;font-size:20px;box-shadow:0 8px 22px rgba(43,110,165,.25)}
+.links{display:flex;gap:13px;flex-wrap:wrap;font-size:14px}
+.links a{padding:8px 10px;border-radius:10px}.links a:hover{background:var(--soft)}
+.btn{border:0;border-radius:14px;padding:12px 17px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),var(--teal));color:white;box-shadow:0 10px 24px rgba(43,110,165,.25)}
+.btn.secondary{background:white;border:1px solid var(--line);color:var(--ink)}
+.hero{padding:70px 0 46px}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+.kicker{display:inline-flex;gap:7px;align-items:center;padding:8px 12px;border-radius:999px;background:#e9f5ff;color:var(--blue);font-size:13px;font-weight:800}
+h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margin:18px 0}
+.hero p{font-size:19px;line-height:1.65;color:var(--muted);max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.meta span{padding:9px 12px;background:white;border:1px solid var(--line);border-radius:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.board-wrap{min-height:450px;display:grid;place-items:center;perspective:1100px}
+.board3d{width:min(440px,90vw);aspect-ratio:1.15;background:linear-gradient(145deg,#d8c59f,#a88756);padding:24px;border-radius:26px;box-shadow:0 30px 60px rgba(79,60,31,.25);transform:rotateX(56deg) rotateZ(-5deg);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:rotateX(52deg) rotateZ(1deg) translateY(-8px)}}
+.route{height:100%;background:#f9f8f2;border-radius:18px;padding:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-content:center}
+.station{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:800;color:white;box-shadow:0 6px 12px rgba(0,0,0,.12)}
+.station.sci{background:#4f8f62}.station.tech{background:#3d86b7}.station.eng{background:#d39b39}.station.math{background:#7c68b1}.station.nat{background:#459a9a}
+.section{padding:72px 0}.alt{background:#eef6fa}
+.section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:28px}
+.section-head h2{font-size:clamp(28px,4vw,44px);margin:0}
+.section-head p{max-width:720px;color:var(--muted);line-height:1.6;margin:0}
+.grid{display:grid;gap:18px}.cards4{grid-template-columns:repeat(4,1fr)}.cards3{grid-template-columns:repeat(3,1fr)}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px}.card p{margin:0;color:var(--muted);line-height:1.58}
+.icon{width:48px;height:48px;border-radius:14px;background:#edf7fb;display:grid;place-items:center;font-size:23px;margin-bottom:14px}
+.fact{font-size:32px;font-weight:900;color:var(--blue);margin-bottom:6px}
+.lab{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e7eef4;font-weight:800;cursor:pointer}.dot.active{background:var(--blue);color:white}.dot.done{background:var(--green);color:white}
+.progress{height:9px;background:#e5edf2;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));width:0;transition:.25s}
+.sim-board{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;background:#f8f5ea;border:8px solid #9c7f50;border-radius:18px;padding:14px}
+.cell{min-height:78px;border-radius:15px;display:grid;place-items:center;text-align:center;padding:8px;font-size:12px;font-weight:800;transition:.25s;cursor:pointer}
+.cell:hover{transform:scale(1.03)}.cell.active{outline:4px solid #ffcf52;transform:scale(1.05)}
+.c-plant{background:#dff1dc}.c-animal{background:#f2e4cf}.c-water{background:#d9efff}.c-air{background:#e6f6f6}.c-light{background:#fff4c7}.c-math{background:#ece5fb}.c-eng{background:#f8e3ca}.c-exp{background:#dfeee6}
+.formula{font-size:24px;font-weight:900;color:var(--blue);padding:12px 14px;border-radius:14px;background:#eef7fd;margin:12px 0;word-break:break-all}
+.notice{background:#fff8e7;border:1px solid #f0d999;border-radius:14px;padding:12px 14px;color:#715a28}
+.practice{display:grid;gap:15px}.practice .row{display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:start}
+.num{width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,var(--blue),var(--teal));color:white;display:grid;place-items:center;font-size:22px;font-weight:900}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.game{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.option{width:100%;text-align:left;border:1px solid var(--line);background:#f8fbfd;border-radius:11px;padding:11px 12px;margin:6px 0;cursor:pointer}
+.option.correct{background:#e8f7e9;border-color:#8ac98f}.game-badge{font-size:14px;font-weight:900}.option.wrong{background:#fff0ef;border-color:#e5a09b}
+.scorebar{display:flex;justify-content:space-between;padding:13px 16px;border-radius:14px;background:#17364f;color:white;margin-bottom:18px}
+.match{display:flex;gap:9px;flex-wrap:wrap}.chip{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#eef4f8;cursor:pointer}.chip.sel{outline:3px solid #66a9d7}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:20px}.range{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:14px;margin:12px 0}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}.metric b{display:block;font-size:28px;color:var(--blue)}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:18px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left}th{background:#edf5fa}td input{width:100%;padding:9px;border:1px solid #cbdce7;border-radius:9px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.photo{aspect-ratio:4/3;border-radius:20px;background:linear-gradient(135deg,#eaf6ff,#f8f0dd);display:grid;place-items:center;position:relative;border:1px solid var(--line)}.photo:after{content:attr(data-label);position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.9);padding:9px 11px;border-radius:12px;font-weight:800}.illus{font-size:70px}
+.qrbox{display:grid;grid-template-columns:260px 1fr;gap:26px;align-items:center}.qr{min-height:260px;background:white;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;place-items:center}.qr img{width:220px;height:220px}
+.footer{padding:40px 0;background:#112d44;color:#dce8f0}
+.presentation{position:fixed;inset:0;background:#102f49;color:white;z-index:1000;display:none}.presentation.show{display:grid;grid-template-rows:auto 1fr auto}.pres-top,.pres-bottom{padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}.pres-slide{display:grid;place-items:center;padding:5vw;text-align:center}.pres-slide h2{font-size:clamp(38px,7vw,76px);margin:0 0 20px}.pres-slide p{font-size:clamp(18px,2vw,28px);line-height:1.6;color:#d7e7f2}
+.sync-pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#e8f7e9;color:var(--green)}
+@media(max-width:900px){.hero-grid,.lab,.sim,.qrbox{grid-template-columns:1fr}.cards4{grid-template-columns:repeat(2,1fr)}.cards3,.gallery{grid-template-columns:repeat(2,1fr)}.games{grid-template-columns:1fr}.links{display:none}.result-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cards4,.cards3,.gallery,.result-grid{grid-template-columns:1fr}.hero{padding-top:38px}h1{font-size:40px}.board3d{width:290px;padding:14px}.sim-board{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="container navin">
+ <div class="brand"><span class="atom">⚛</span> STEM зерттеушілер жолы</div>
+ <div class="links"><a href="#about">Жоба</a><a href="#experiment">Эксперимент</a><a href="#practice">Практика</a><a href="#games">Ойындар</a><a href="#sim">Симулятор</a><a href="#results">Нәтижелер</a><a href="#qr">QR</a></div>
+ <button class="btn primary" onclick="openPresentation()">▶ Презентация</button>
+</div>
+</nav>
+
+<header class="hero">
+<div class="container hero-grid">
+ <div>
+  <span class="kicker">ЖАРАТЫЛЫСТАНУ • STEM • 3-СЫНЫП</span>
+  <h1>Жаратылыстануға арналған STEM үстел ойыны</h1>
+  <p>Өсімдік, жануар, су, ауа, жарық, математика, инженерия және тәжірибе бекеттерін бір интерактивті маршрутқа біріктіретін ғылыми жоба.</p>
+  <div class="meta">
+   <span>👩‍🎓 Сапабек Ханшайым</span>
+   <span>👨‍🎓 Қасқырбай Марлен</span>
+   <span>🏫 Т. Жүргенов атындағы №123 мектеп-лицей</span>
+   <span>👩‍🏫 Есаханова Мейрамкүл Темірбекқызы</span>
+  </div>
+  <div class="actions"><a href="#experiment" class="btn primary">🎲 Ойынды бастау</a><a href="#games" class="btn secondary">🎮 Тапсырмалар</a></div>
+ </div>
+ <div class="board-wrap">
+  <div class="board3d">
+   <div class="route">
+    <div class="station sci">Ғылым</div><div class="station nat">Өсімдік</div><div class="station tech">Су</div><div class="station nat">Ауа</div><div class="station eng">Жарық</div>
+    <div class="station math">Математика</div><div class="station eng">Инженерия</div><div class="station sci">Тәжірибе</div><div class="station nat">Жануар</div><div class="station tech">Технология</div>
+   </div>
+  </div>
+ </div>
+</div>
+</header>
+
+<section id="about" class="section">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ЖОБА ТУРАЛЫ</span><h2>Зерттеу идеясы</h2></div><p>Жоба жаратылыстануды ойын, есеп, құрастыру және қауіпсіз тәжірибе арқылы қайталауға арналған.</p></div>
+ <div class="grid cards4">
+  <div class="card"><div class="icon">🎯</div><h3>Мақсат</h3><p>3-сыныпқа лайық, түсінікті ережесі бар STEM үстел ойынын жасап, оны жаратылыстану тақырыптарын қайталау құралы ретінде ұсыну.</p></div>
+  <div class="card"><div class="icon">❓</div><h3>Зерттеу сұрағы</h3><p>STEM үстел ойыны білімді қайталауға және топпен жұмыс жасауға қалай көмектеседі?</p></div>
+  <div class="card"><div class="icon">💡</div><h3>Болжам</h3><p>Сұрақтар ойын, есеп, құрастыру және тәжірибе әрекеттерімен берілсе, оқушы белсендірек қатысады.</p></div>
+  <div class="card"><div class="icon">🔬</div><h3>Әдістер</h3><p>Ақпаратты оқу, салыстыру, ойын үлгісін жасау, бақылау, тәжірибелік сынақ, сауалнама және нәтижені кестеге енгізу.</p></div>
+ </div>
+ <div class="grid cards4" style="margin-top:18px">
+  <div class="card"><div class="fact">Science</div><p>Сұрақ қою, бақылау, түсіндіру</p></div>
+  <div class="card"><div class="fact">Technology</div><p>Құрал таңдау және ақпаратты көрсету</p></div>
+  <div class="card"><div class="fact">Engineering</div><p>Құрастыру, сынау, түзету</p></div>
+  <div class="card"><div class="fact">Mathematics</div><p>Санау, өлшеу, салыстыру, есептеу</p></div>
+ </div>
+</div>
+</section>
+
+<section id="experiment" class="section alt">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ИНТЕРАКТИВТІ ЭКСПЕРИМЕНТ</span><h2>STEM зерттеушілер жолы</h2></div><p>«Бастау → текше → бекет → тапсырма → ұпай → мәреге жету» логикасы бойынша виртуалды ойын.</p></div>
+ <div class="lab">
+  <div class="panel">
+   <div class="stepper" id="stepper"></div>
+   <div class="progress"><i id="expProgress"></i></div>
+   <h3 id="stepTitle"></h3>
+   <p id="stepText" style="color:var(--muted);line-height:1.65"></p>
+   <div class="formula" id="taskText"></div>
+   <div class="notice" id="obsText"></div>
+   <div class="actions" style="margin-top:15px"><button class="btn secondary" onclick="prevStep()">← Артқа</button><button class="btn primary" onclick="nextStep()">Келесі →</button></div>
+  </div>
+  <div class="panel"><div class="sim-board" id="simBoard"></div></div>
+ </div>
+</div>
+</section>
+
+<section id="practice" class="section">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ПРАКТИКАЛЫҚ ЖҰМЫС</span><h2>Ойын үлгісін жасау қадамдары</h2></div><p>Қауіпсіз материалдар ғана қолданылады: картон, қағаз, фломастер, фишка, текше, су, стақан, мақта, қасық, жіп.</p></div>
+ <div class="practice">
+  <div class="card row"><div class="num">1</div><div><h3>Ойын тақтасын дайындау</h3><p><b>Құрал:</b> А3 қағаз, картон, сызғыш, фломастер. <b>Әрекет:</b> бастау мен мәресі бар ирек жол сызу. <b>Нәтиже:</b> ойын маршруты дайын болады.</p></div></div>
+  <div class="card row"><div class="num">2</div><div><h3>Бекеттерді белгілеу</h3><p><b>Әрекет:</b> өсімдік, жануар, су, ауа, жарық, математика, инженерия, тәжірибе белгілерін орналастыру. <b>Бақылау:</b> әр белгі тапсырма түрін алдын ала көрсетеді.</p></div></div>
+  <div class="card row"><div class="num">3</div><div><h3>Карточкаларды жасау</h3><p><b>Әрекет:</b> бір карточкаға бір ғана қысқа тапсырма жазу. Артқы бетіне дұрыс жауап немесе күтілетін әрекет қосу.</p></div></div>
+  <div class="card row"><div class="num">4</div><div><h3>Ойын ережесін сынау</h3><p><b>Әрекет:</b> 2–4 оқушымен бір сынақ жүрісін өткізу. <b>Бақылау:</b> ереже түсінікті ме, тапсырма жасқа сай ма, уақыт жеткілікті ме?</p></div></div>
+  <div class="card row"><div class="num">5</div><div><h3>Қауіпсіз тәжірибе</h3><p><b>Мысал:</b> «Ауа орын ала ма?» — мөлдір стақан, құрғақ майлық және су арқылы. От, электр, өткір зат немесе белгісіз сұйықтық қолданылмайды.</p></div></div>
+  <div class="card row"><div class="num">6</div><div><h3>Жетілдіру</h3><p><b>Әрекет:</b> түсініксіз сұрақты қысқарту, материал жетпесе қауіпсіз балама таңдау, ойын тым ұзақ болса жолды ықшамдау.</p></div></div>
+ </div>
+</div>
+</section>
+
+<section id="games" class="section alt">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ТАПСЫРМАЛЫҚ ОЙЫНДАР</span><h2>Атыңды жаз, 4 ойынды орында, нәтижені көр</h2></div><p>Аты-жөніңді енгізіп «Бастау» батырмасын бас. Барлық 4 ойынды орындаған соң нәтиже ортақ базаға автоматты түрде сақталады.</p></div>
+
+ <div class="card" id="studentCard" style="margin-bottom:20px">
+  <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+   <div><label style="font-weight:800;font-size:14px">Оқушының аты-жөні</label>
+   <input id="studentName" placeholder="Мысалы: Сапабек Ханшайым" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:6px" oninput="checkName()"></div>
+   <button class="btn primary" id="startBtn" onclick="startGames()" disabled>▶ Бастау</button>
+  </div>
+  <div class="notice" id="nameMsg" style="margin-top:12px">Аты-жөніңді жазсаң, ойындар іске қосылады.</div>
+ </div>
+
+ <div id="gamesLock" style="opacity:.45;pointer-events:none;filter:grayscale(.4)">
+ <div class="scorebar"><span>Орындалған ойын: <strong><span id="doneCount">0</span> / 4</strong></span><strong>Ұпай: <span id="score">0</span> / 11</strong></div>
+ <div class="games">
+  <div class="game">
+   <h3>1. Дұрыс / бұрыс <span class="game-badge" id="badge1"></span></h3><p id="tfText">Өсімдікке жарық қажет емес.</p>
+   <button class="option" onclick="answerTF(false,this)">Бұрыс</button><button class="option" onclick="answerTF(true,this)">Дұрыс</button>
+   <button class="btn secondary" style="margin-top:8px" onclick="nextTF()">Келесі</button>
+  </div>
+  <div class="game">
+   <h3>2. Сәйкестендір <span class="game-badge" id="badge2"></span></h3><p>Тақырыпты дұрыс әрекетпен жұптастыр.</p>
+   <div class="match" id="matchLeft"></div><div class="match" id="matchRight" style="margin-top:10px"></div><div id="matchMsg" style="margin-top:10px;color:var(--muted)"></div>
+  </div>
+  <div class="game">
+   <h3>3. Бекетті тап <span class="game-badge" id="badge3"></span></h3><p id="stationQ">«4 гүлге 2 қасықтан су берілді. Барлығы неше қасық?»</p>
+   <button class="option" onclick="answerStation('Математика',this)">Математика</button>
+   <button class="option" onclick="answerStation('Инженерия',this)">Инженерия</button>
+   <button class="option" onclick="answerStation('Тәжірибе',this)">Тәжірибе</button>
+   <button class="option" onclick="answerStation('Ғылым',this)">Ғылым</button>
+  </div>
+  <div class="game">
+   <h3>4. Ретін тап <span class="game-badge" id="badge4"></span></h3><p>Ойын қадамдарын дұрыс ретпен бас.</p>
+   <div id="orderPool" class="match"></div><div id="orderAns" class="match" style="min-height:50px;margin-top:10px;padding:10px;border:1px dashed #a8bdca;border-radius:12px"></div>
+   <button class="btn primary" style="margin-top:12px" onclick="checkOrder()">Тексеру</button><button class="btn secondary" style="margin-top:12px" onclick="resetOrder()">Қайта бастау</button>
+  </div>
+ </div>
+ </div>
+
+ <div class="card" id="resultCard" style="display:none;margin-top:20px;border:2px solid var(--blue)">
+  <h3 id="resultTitle" style="margin-top:0"></h3>
+  <div class="result-grid" style="grid-template-columns:repeat(2,1fr)">
+   <div class="metric"><b id="rName"></b><span>Оқушы</span></div>
+   <div class="metric"><b id="rScore"></b><span>Ұпай</span></div>
+  </div>
+  <div class="table-wrap" style="margin-top:14px"><table style="min-width:0">
+   <thead><tr><th>Ойын</th><th>Нәтиже</th></tr></thead>
+   <tbody>
+    <tr><td>1. Дұрыс / бұрыс (3 сұрақ)</td><td id="r1"></td></tr>
+    <tr><td>2. Сәйкестендір (4 жұп)</td><td id="r2"></td></tr>
+    <tr><td>3. Бекетті тап (3 сұрақ)</td><td id="r3"></td></tr>
+    <tr><td>4. Ретін тап</td><td id="r4"></td></tr>
+   </tbody>
+  </table></div>
+  <p id="rSaved" style="color:var(--green);font-weight:800;margin:14px 0 0">⏳ Сақталуда...</p>
+  <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="restartAll()">🔄 Жаңа оқушы / қайта ойнау</button><button class="btn secondary" onclick="exportCSV()">⬇ Нәтижелерді CSV жүктеу (мұғалімге)</button></div>
+ </div>
+
+ <div class="card" style="margin-top:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+   <div>
+    <h3 style="margin:0">Сақталған нәтижелер <span class="sync-pill" id="syncStatus">Жүктелуде...</span></h3>
+   </div>
+   <div class="actions">
+    <button class="btn secondary" onclick="renderHistory()" style="padding:8px 13px;font-size:13px">🔄 Жаңарту</button>
+    <button class="btn secondary" onclick="exportCSV()" style="padding:8px 13px;font-size:13px">⬇ CSV жүктеу</button>
+   </div>
+  </div>
+  <div class="table-wrap"><table style="min-width:640px">
+   <thead><tr><th>Күні</th><th>Оқушы</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Ұпай</th></tr></thead>
+   <tbody id="historyBody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Әзірше нәтиже жоқ</td></tr></tbody>
+  </table></div>
+ </div>
+</div>
+</section>
+
+<section id="sim" class="section">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ӨЗІҢ ЖАСАП КӨР</span><h2>Ойын параметрлерін өзгертіп көр</h2></div><p>Ойыншылар саны мен карточка санын өзгерткенде шамамен қанша тапсырма орындалатынын модельде.</p></div>
+ <div class="sim">
+  <div class="card">
+   <div class="range"><label>Ойыншылар саны</label><input id="players" type="range" min="2" max="4" value="3" oninput="updateSim()"></div>
+   <div class="range"><label>Карточка саны</label><input id="cards" type="range" min="8" max="32" value="16" oninput="updateSim()"></div>
+   <div class="range"><label>Ойын уақыты, минут</label><input id="mins" type="range" min="10" max="25" value="15" oninput="updateSim()"></div>
+   <div class="formula" id="simFormula"></div>
+  </div>
+  <div class="card" style="text-align:center">
+   <div class="fact" id="simBig">≈ 9 тапсырма</div>
+   <p>Бір ойын кезінде орындалуы мүмкін тапсырмалардың оқу симуляциясы.</p>
+   <div class="notice" id="simNote"></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section id="results" class="section alt">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ЗЕРТТЕУ НӘТИЖЕЛЕРІ</span><h2>Дайын өнім және нақты дерек енгізу орны</h2></div><p>Жоба бойынша ойын тақтасы, карточкалар, ұпай жүйесі, бақылау парағы және сауалнама үлгісі әзірленген. Нақты сандық нәтиже тәжірибеден кейін ғана енгізіледі.</p></div>
+ <div class="result-grid">
+  <div class="metric"><b>2–4</b><span>ойыншы</span></div>
+  <div class="metric"><b>1 ұпай</b><span>дұрыс жауапқа</span></div>
+  <div class="metric"><b>2 ұпай</b><span>тәжірибе/инженерияға</span></div>
+  <div class="metric"><b>15–20 мин</b><span>ұсынылатын ойын ұзақтығы</span></div>
+ </div>
+ <h3 style="margin-top:28px">Бақылау нәтижесін енгізу</h3>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Бақыланатын әрекет</th><th>Иә</th><th>Кейде</th><th>Көмек керек</th><th>Ескерту</th></tr></thead>
+   <tbody>
+    <tr><td>Ережені түсінеді</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Кезегін күтеді</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Сұраққа жауап береді</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Топпен сөйлеседі</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Қауіпсіздік ережесін сақтайды</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Тапсырманы аяқтайды</td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+   </tbody>
+  </table>
+ </div>
+ <h3 style="margin-top:28px">Сауалнамаға арналған орын</h3>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Сұрақ</th><th>Иә</th><th>Кейде / Білмеймін</th><th>Жоқ</th></tr></thead>
+   <tbody>
+    <tr><td>Ойын ережесін түсіну оңай болды ма?</td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Жаратылыстану сұрақтары қызық болды ма?</td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Тәжірибе карточкаларын тағы орындағың келе ме?</td><td><input></td><td><input></td><td><input></td></tr>
+    <tr><td>Топпен ойнау ұнады ма?</td><td><input></td><td><input></td><td><input></td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ФОТО / ГАЛЕРЕЯ</span><h2>Практикалық кезеңдерге арналған визуалдар</h2></div><p>Нақты оқушы фотолары берілмегендіктен, төменде тек иллюстрациялық орындар берілді.</p></div>
+ <div class="gallery">
+  <div class="photo" data-label="Ойын тақтасын сызу"><div class="illus">🗺️</div></div>
+  <div class="photo" data-label="Карточкаларды дайындау"><div class="illus">🃏</div></div>
+  <div class="photo" data-label="Фишка мен текшені дайындау"><div class="illus">🎲</div></div>
+  <div class="photo" data-label="Ауа тәжірибесін орындау"><div class="illus">🥛</div></div>
+  <div class="photo" data-label="Инженерлік мұнара құрастыру"><div class="illus">🏗️</div></div>
+  <div class="photo" data-label="Сыныпта ойынды сынау"><div class="illus">👥</div></div>
+ </div>
+</div>
+</section>
+
+<section id="qr" class="section alt">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">QR ҚОЛЖЕТІМДІЛІК</span><h2>Телефоннан бірден ашу</h2></div><p>GitHub Pages-те жарияланғаннан кейін QR-код ағымдағы сайт сілтемесіне автоматты құрылады.</p></div>
+ <div class="card qrbox"><div class="qr"><img id="qrImg" alt="QR код"></div><div><h3>Сканерле де STEM ойынын аш</h3><p style="color:var(--muted);line-height:1.6">Телефон, планшет және компьютерге бейімделген. Оқушылар QR-кодты сканерлеп тапсырма орындағанда нәтижелері ортақ кестеге сақталады.</p><div class="formula" id="currentUrl"></div></div></div>
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+ <div class="section-head"><div><span class="kicker">ҚОРЫТЫНДЫ</span><h2>Ойын арқылы жаратылыстануды әрекетпен қайталау</h2></div></div>
+ <div class="grid cards3">
+  <div class="card"><h3>Практикалық маңызы</h3><p>Ойын жаратылыстану сабағында, үйірмеде, қайталау сағатында және үйде қолдануға болады. Карточкаларды жаңа тақырыпқа қарай ауыстыру оңай.</p></div>
+  <div class="card"><h3>Ұсыныс</h3><p>Ойынды 15–20 минут қолдану, карточкаларды тоқсан тақырыбына қарай жаңарту және тек қауіпсіз материалдар пайдалану ұсынылады.</p></div>
+  <div class="card"><h3>Келешек зерттеу</h3><p>Ойынды нақты сыныпта бірнеше рет өткізіп, шынайы бақылау және сауалнама деректерін кесте мен диаграммаға енгізу қажет.</p></div>
+ </div>
+</div>
+</section>
+
+<footer class="footer"><div class="container"><strong>Ғылыми жоба • 2026</strong><p>Сапабек Ханшайым • Қасқырбай Марлен • 3-сынып • Т. Жүргенов атындағы №123 мектеп-лицей</p></div></footer>
+
+<div id="presentation" class="presentation">
+ <div class="pres-top"><strong>STEM зерттеушілер жолы</strong><button class="btn secondary" onclick="closePresentation()">✕ Жабу</button></div>
+ <div class="pres-slide"><div id="presContent" style="max-width:1000px"></div></div>
+ <div class="pres-bottom"><button class="btn secondary" onclick="presPrev()">← Артқа</button><span id="presCount"></span><button class="btn primary" onclick="presNext()">Келесі →</button></div>
+</div>
+
+<script>
+// =========================================================================
+// ОСЫ ЖЕРГЕ GOOGLE APPS SCRIPT WEB APP СІЛТЕМЕСІН ҚОЙЫҢЫЗ:
+const SCRIPT_URL = "";
+// Мысалы: const SCRIPT_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+// =========================================================================
+
+const stations=[
+ {name:'Өсімдік',cls:'c-plant',emoji:'🌱'},{name:'Су',cls:'c-water',emoji:'💧'},{name:'Ауа',cls:'c-air',emoji:'🌬️'},{name:'Жарық',cls:'c-light',emoji:'☀️'},
+ {name:'Жануар',cls:'c-animal',emoji:'🐦'},{name:'Математика',cls:'c-math',emoji:'➗'},{name:'Инженерия',cls:'c-eng',emoji:'🏗️'},{name:'Тәжірибе',cls:'c-exp',emoji:'🧪'},
+ {name:'Өсімдік',cls:'c-plant',emoji:'🌿'},{name:'Су',cls:'c-water',emoji:'💦'},{name:'Ғылым',cls:'c-exp',emoji:'🔬'},{name:'Мәреге',cls:'c-light',emoji:'🏁'}
+];
+const steps=[
+ {t:'Бастау',txt:'Ойыншы фишканы бастау ұяшығына қояды.',task:'2–4 ойыншы • әр ойыншы бір фишка таңдайды',obs:'Мақсат: мәреге жетіп қана қоймай, тапсырмаларды орындап ұпай жинау.',idx:0},
+ {t:'1-қадам: текше лақтыру',txt:'Кезекпен текше лақтырылады.',task:'Текше → шыққан сан → фишканы жылжыту',obs:'Ойыншы тек түскен бекеттің карточкасын алады.',idx:1},
+ {t:'2-қадам: бекет тапсырмасы',txt:'Түскен бекетке сай карточка таңдалады.',task:'Мысал: «Өсімдікке өсу үшін не қажет?»',obs:'Қысқа сұрақ, есеп, құрастыру немесе тәжірибе беріледі.',idx:3},
+ {t:'3-қадам: тәжірибе',txt:'Қауіпсіз тәжірибе карточкасы орындалады.',task:'«Ауа орын ала ма?» — стақан + майлық + су',obs:'Егер стақан қисаймаса, майлық құрғақ қалады. Қорытынды: стақан ішінде ауа бар.',idx:7},
+ {t:'4-қадам: математика',txt:'Жаратылыстану мен есептеу байланысады.',task:'2 өсімдік × 3 күн = 6 стақан су',obs:'Дұрыс жауапқа 1 ұпай беріледі.',idx:5},
+ {t:'5-қадам: инженерия',txt:'Қарапайым құрастыру тапсырмасы орындалады.',task:'3 қағаздан тік тұратын ең биік мұнара құрастыр',obs:'Түсінікті орындалған тәжірибе/инженерия тапсырмасына 2 ұпай.',idx:6},
+ {t:'Нәтиже',txt:'Ойын соңында мәреге жету және жиналған ұпай бірге қаралады.',task:'Білім + әрекет + топтық жұмыс',obs:'Нақты сыныптық нәтиже тәжірибе өткеннен кейін ғана енгізіледі.',idx:11}
+];
+let step=0;
+const board=document.getElementById('simBoard'),stepper=document.getElementById('stepper');
+function renderBoard(active){
+ board.innerHTML='';
+ stations.forEach((s,i)=>{let d=document.createElement('div');d.className='cell '+s.cls+(i===active?' active':'');d.innerHTML='<div><div style="font-size:28px">'+s.emoji+'</div>'+s.name+'</div>';board.appendChild(d)})
+}
+function renderStep(){
+ stepper.innerHTML='';
+ steps.forEach((s,i)=>{let d=document.createElement('div');d.className='dot '+(i===step?'active':i<step?'done':'');d.textContent=i+1;d.onclick=()=>{step=i;renderStep()};stepper.appendChild(d)});
+ stepTitle.textContent=steps[step].t; stepText.textContent=steps[step].txt; taskText.textContent=steps[step].task; obsText.textContent=steps[step].obs;
+ expProgress.style.width=(step/(steps.length-1)*100)+'%';renderBoard(steps[step].idx)
+}
+function nextStep(){if(step<steps.length-1){step++;renderStep()}} function prevStep(){if(step>0){step--;renderStep()}} renderStep();
+
+// ===== Тапсырмалық ойындар =====
+let score=0;
+let student=null;
+const done={tf:false,match:false,station:false,order:false};
+const allOk={tf:false,match:false,station:false,order:false};
+let started=false;
+let finished=false;
+
+function checkName(){
+ let ok=studentName.value.trim().length>=3;
+ startBtn.disabled=!ok;
+ nameMsg.textContent=ok?'Дайын! Енді «Бастау» басып, ойындарды орында.':'Аты-жөніңді жазсаң, ойындар іске қосылады.';
+}
+function startGames(){
+ student=studentName.value.trim();
+ started=true;finished=false;score=0;
+ scoreEl().textContent=0; doneCount.textContent=0;
+ for(let k in done)done[k]=false;
+ for(let k in allOk)allOk[k]=false;
+ document.querySelectorAll('.game-badge').forEach(b=>b.textContent='');
+ gamesLock.style.opacity=1;gamesLock.style.pointerEvents='auto';gamesLock.style.filter='none';
+ studentCard.style.opacity=.6;studentName.disabled=true;startBtn.disabled=true;
+ resultCard.style.display='none';
+ document.getElementById('games').scrollIntoView({behavior:'smooth'});
+}
+function scoreEl(){return document.getElementById('score')}
+function markDone(key,ok){
+ if(!started)return;
+ done[key]=true;allOk[key]=ok;
+ let b=document.getElementById('badge'+({tf:1,match:2,station:3,order:4}[key]));
+ b.textContent=ok?'✅ Дұрыс':'❌ Қате';
+ b.style.color=ok?'var(--green)':'#c0504a';
+ let n=Object.values(done).filter(Boolean).length;
+ doneCount.textContent=n;
+ if(n===4 && !finished){finished=true;finishGames();}
+}
+async function finishGames(){
+ rName.textContent=student;
+ rScore.textContent=score+' / 11';
+ r1.innerHTML=mark(allOk.tf);r2.innerHTML=mark(allOk.match);r3.innerHTML=mark(allOk.station);r4.innerHTML=mark(allOk.order);
+ resultTitle.textContent='Нәтиже дайын!';
+ rSaved.textContent='⏳ Нәтиже сақталуда...';
+ resultCard.style.display='block';
+ resultCard.scrollIntoView({behavior:'smooth'});
+ await saveResult(student,score,{g1:allOk.tf,g2:allOk.match,g3:allOk.station,g4:allOk.order});
+ await renderHistory();
+}
+function mark(v){return v?'<b style="color:var(--green)">✅ Дұрыс</b>':'<b style="color:#c0504a">❌ Қате</b>'}
+
+// 1. Дұрыс / бұрыс
+const tf=[['Өсімдікке жарық қажет емес.',false],['Су үш күйде кездеседі.',true],['Ойынға от жағу тапсырмасын қосуға болады.',false]];
+let ti=0;const tfState=[null,null,null];
+function answerTF(v,b){
+ if(!started||done.tf||tfState[ti]!==null)return;
+ let ok=v===tf[ti][1];tfState[ti]=ok;
+ b.classList.add(ok?'correct':'wrong');
+ if(ok){score++;scoreEl().textContent=score}
+ if(tfState.every(x=>x!==null)){markDone('tf',tfState.every(Boolean))}
+}
+function nextTF(){
+ if(!started||done.tf||tfState[ti]===null)return;
+ ti=(ti+1)%tf.length;
+ tfText.textContent=tf[ti][0];
+ document.querySelectorAll('.game:nth-child(1) .option').forEach(x=>x.classList.remove('correct','wrong'));
+}
+
+// 2. Сәйкестендір
+const pairs=[['Өсімдік','жарық, су, жылу'],['Су','үнемдеу жолы'],['Инженерия','қағаз мұнара'],['Математика','4×2=8']];
+let sl=null,sr=null,matchedCount=0;
+function initMatch(){matchLeft.innerHTML='';matchRight.innerHTML='';pairs.forEach(([a,b],i)=>{let x=document.createElement('span');x.className='chip';x.textContent=a;x.onclick=()=>{sl={i,x};document.querySelectorAll('#matchLeft .chip').forEach(z=>z.classList.remove('sel'));x.classList.add('sel');tryM()};matchLeft.appendChild(x)});[...pairs].sort(()=>Math.random()-.5).forEach(([a,b])=>{let x=document.createElement('span');x.className='chip';x.textContent=b;x.onclick=()=>{sr={b,x};document.querySelectorAll('#matchRight .chip').forEach(z=>z.classList.remove('sel'));x.classList.add('sel');tryM()};matchRight.appendChild(x)})}
+function tryM(){
+ if(!started||done.match||!sl||!sr)return;
+ if(sl.i!=null&&pairs[sl.i][1]===sr.b){
+  sl.x.style.opacity=.35;sr.x.style.opacity=.35;sl.x.onclick=null;sr.x.onclick=null;
+  score++;scoreEl().textContent=score;
+  matchedCount++;matchMsg.textContent='Дұрыс! ('+matchedCount+'/4)';
+  if(matchedCount===4)markDone('match',true);
+ }else{matchMsg.textContent='Қайта көр.';setTimeout(()=>{if(sl)sl.x.classList.remove('sel');if(sr)sr.x.classList.remove('sel')},400)}
+ sl=sr=null;
+} initMatch();
+
+// 3. Бекетті тап
+const stationQs=[['«4 гүлге 2 қасықтан су берілді. Барлығы неше қасық?»','Математика'],['«3 қағаздан ең биік мұнара жаса»','Инженерия'],['«Суға бататын және батпайтын екі затты тексер»','Тәжірибе']];
+let si=0,stCorrect=0;
+function answerStation(v,b){
+ if(!started||done.station)return;
+ let ok=v===stationQs[si][1];b.classList.add(ok?'correct':'wrong');
+ if(ok){
+  score++;scoreEl().textContent=score;stCorrect++;
+  si=(si+1)%stationQs.length;
+  if(stCorrect===3)markDone('station',true);
+  else setTimeout(()=>{stationQ.textContent=stationQs[si][0];document.querySelectorAll('.game:nth-child(3) .option').forEach(x=>x.classList.remove('correct','wrong'))},400);
+ }
+}
+
+// 4. Ретін тап
+const order=['Текше лақтыру','Фишканы жылжыту','Карточка алу','Тапсырманы орындау','Ұпай алу'];let chosen=[];
+function resetOrder(){chosen=[];orderPool.innerHTML='';orderAns.innerHTML='';[...order].sort(()=>Math.random()-.5).forEach(t=>{let x=document.createElement('span');x.className='chip';x.textContent=t;x.onclick=()=>{chosen.push(t);x.remove();let y=document.createElement('span');y.className='chip';y.textContent=t;orderAns.appendChild(y)};orderPool.appendChild(x)})}
+function checkOrder(){
+ if(!started||done.order)return;
+ if(chosen.join('|')===order.join('|')){score++;scoreEl().textContent=score;markDone('order',true)}
+ else markDone('order',false);
+} resetOrder();
+
+// ===== Ортақ бұлттық база (Google Sheets) + резервтік localStorage =====
+let cachedRows=[];
+async function saveResult(name,sc,per){
+ const item={date:new Date().toLocaleString('kk-KZ'),name,score:sc,g1:per.g1,g2:per.g2,g3:per.g3,g4:per.g4};
+ let local=JSON.parse(localStorage.getItem('stem_results')||'[]');
+ local.push(item);
+ localStorage.setItem('stem_results',JSON.stringify(local));
+
+ if(!SCRIPT_URL){
+  rSaved.textContent='✅ Нәтиже осы құрылғыда сақталды (ортақ база қосылмаған)';
+  return;
+ }
+ try{
+  await fetch(SCRIPT_URL,{
+   method:'POST',
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify(item)
+  });
+  rSaved.textContent='✅ Нәтиже ортақ Google Кесте базасына сәтті сақталды!';
+ }catch(e){
+  rSaved.textContent='⚠️ Интернет әлсіз болды, нәтиже құрылғы жадына сақталды.';
+ }
+}
+
+async function renderHistory(){
+ if(!SCRIPT_URL){
+  syncStatus.textContent='Локальді режим';
+  syncStatus.style.background='#fff8e7';
+  syncStatus.style.color='#715a28';
+  cachedRows=JSON.parse(localStorage.getItem('stem_results')||'[]');
+  drawTable(cachedRows);
+  return;
+ }
+ syncStatus.textContent='Жүктелуде...';
+ try{
+  const res=await fetch(SCRIPT_URL);
+  const data=await res.json();
+  cachedRows=Array.isArray(data)?data:[];
+  syncStatus.textContent='☁️ Ортақ база ('+cachedRows.length+' оқушы)';
+  syncStatus.style.background='#e8f7e9';
+  syncStatus.style.color='var(--green)';
+  drawTable(cachedRows);
+ }catch(e){
+  syncStatus.textContent='Офлайн режим';
+  cachedRows=JSON.parse(localStorage.getItem('stem_results')||'[]');
+  drawTable(cachedRows);
+ }
+}
+
+function drawTable(all){
+ if(!all.length){
+  historyBody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted)">Әзірше нәтиже жоқ</td></tr>';
+  return;
+ }
+ historyBody.innerHTML=[...all].reverse().map(r=>
+  '<tr><td>'+esc(r.date)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+(r.g1?'✅':'❌')+'</td><td>'+(r.g2?'✅':'❌')+'</td><td>'+(r.g3?'✅':'❌')+'</td><td>'+(r.g4?'✅':'❌')+'</td><td><b>'+esc(r.score)+' / 11</b></td></tr>'
+ ).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+function exportCSV(){
+ let all=cachedRows.length?cachedRows:JSON.parse(localStorage.getItem('stem_results')||'[]');
+ if(!all.length){alert('Сақталған нәтиже жоқ');return}
+ let rows=[['Күні','Оқушы','1-ойын','2-ойын','3-ойын','4-ойын','Ұпай']].concat(all.map(r=>[r.date,r.name,r.g1?'Дұрыс':'Қате',r.g2?'Дұрыс':'Қате',r.g3?'Дұрыс':'Қате',r.g4?'Дұрыс':'Қате',r.score]));
+ let csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='stem_oyin_natizheleri.csv';a.click();
+}
+function restartAll(){
+ studentName.value='';studentName.disabled=false;studentCard.style.opacity=1;checkName();
+ gamesLock.style.opacity=.45;gamesLock.style.pointerEvents='none';gamesLock.style.filter='grayscale(.4)';
+ started=false;finished=false;score=0;scoreEl().textContent=0;doneCount.textContent=0;
+ ti=0;si=0;stCorrect=0;matchedCount=0;
+ tfState[0]=tfState[1]=tfState[2]=null;
+ for(let k in done)done[k]=false;for(let k in allOk)allOk[k]=false;
+ tfText.textContent=tf[0][0];stationQ.textContent=stationQs[0][0];
+ document.querySelectorAll('.game .option').forEach(x=>x.classList.remove('correct','wrong'));
+ document.querySelectorAll('.game-badge').forEach(b=>b.textContent='');
+ matchMsg.textContent='';initMatch();resetOrder();
+ resultCard.style.display='none';
+ document.getElementById('games').scrollIntoView({behavior:'smooth'});
+}
+
+function updateSim(){
+ let p=+players.value,c=+cards.value,m=+mins.value;
+ let est=Math.max(3,Math.min(c,Math.round(m/1.7)));
+ simFormula.textContent=p+' ойыншы • '+c+' карточка • '+m+' минут';
+ simBig.textContent='≈ '+est+' тапсырма';
+ simNote.textContent='Бұл нақты зерттеу нәтижесі емес, тек ойын ұзақтығын жоспарлауға арналған оқу симуляциясы.';
+} updateSim();
+
+const qrUrl=location.protocol.startsWith('http')?location.href:'https://example.com/stem-zertteushiler-zholy';
+currentUrl.textContent=location.protocol.startsWith('http')?location.href:'GitHub Pages-те жарияланғаннан кейін сайт сілтемесі осында шығады';
+qrImg.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(qrUrl);
+
+const pres=[
+ ['Мәселе','Кей тақырыптар тек оқулықпен қайталанғанда есте ұзақ сақталмауы мүмкін. Ойын оқушыны әрекетке қосады.'],
+ ['Мақсат','3-сыныпқа лайық STEM үстел ойынын жасап, оны жаратылыстануды қайталау құралы ретінде ұсыну.'],
+ ['STEM идеясы','Ғылым + технология + инженерия + математика бір ойын жолында біріктірілді.'],
+ ['Эксперимент','Текше → фишка → бекет → карточка → тапсырма → ұпай. Қауіпсіз тәжірибе мен құрастыру әрекеттері енгізілген.'],
+ ['Нәтиже','Ойын тақтасы, карточкалар, ұпай жүйесі, бақылау парағы және сауалнама үлгісі жасалған. Нақты сандық дерек тәжірибеден кейін толтырылады.'],
+ ['Қорытынды','«STEM зерттеушілер жолы» жаратылыстануды қызықты әрі әрекетке негізделген түрде қайталауға арналған қолжетімді құрал.']
+];let pi=0;
+function openPresentation(){presentation.classList.add('show');pi=0;renderPres();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
+function closePresentation(){presentation.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function renderPres(){presContent.innerHTML='<span class="kicker" style="background:#1b567f;color:#fff">ҒЫЛЫМИ ЖОБА</span><h2>'+pres[pi][0]+'</h2><p>'+pres[pi][1]+'</p>';presCount.textContent=(pi+1)+' / '+pres.length}
+function presNext(){pi=Math.min(pres.length-1,pi+1);renderPres()}function presPrev(){pi=Math.max(0,pi-1);renderPres()}
+document.addEventListener('keydown',e=>{if(!presentation.classList.contains('show'))return;if(e.key==='ArrowRight')presNext();if(e.key==='ArrowLeft')presPrev();if(e.key==='Escape')closePresentation()});
+
+// Бет ашылғанда ортақ базадағы нәтижелерді бірден жүктеу
+renderHistory();
+</script>
+</body>
+</html>
