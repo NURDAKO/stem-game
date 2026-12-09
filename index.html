@@ -76,6 +76,11 @@ h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margi
 .footer{padding:40px 0;background:#112d44;color:#dce8f0}
 .presentation{position:fixed;inset:0;background:#102f49;color:white;z-index:1000;display:none}.presentation.show{display:grid;grid-template-rows:auto 1fr auto}.pres-top,.pres-bottom{padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}.pres-slide{display:grid;place-items:center;padding:5vw;text-align:center}.pres-slide h2{font-size:clamp(38px,7vw,76px);margin:0 0 20px}.pres-slide p{font-size:clamp(18px,2vw,28px);line-height:1.6;color:#d7e7f2}
 .sync-pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#e8f7e9;color:var(--green)}
+
+.survey-question{padding:14px 0;border-bottom:1px solid var(--line)}.survey-question h3{font-size:16px;margin:0 0 10px}.survey-question label{display:inline-flex;align-items:center;gap:5px;margin:5px 14px 5px 0;color:var(--muted)}.survey-question input{accent-color:var(--blue)}
+.game-stats{display:grid;gap:12px}.game-stat-row{display:grid;grid-template-columns:150px 1fr 55px;gap:10px;align-items:center}.game-stat-track{height:12px;border-radius:99px;background:#e7eef4;overflow:hidden}.game-stat-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:99px}
+@media(max-width:650px){.game-stat-row{grid-template-columns:1fr 2fr 45px}.survey-question label{display:flex}}
+
 @media(max-width:900px){.hero-grid,.lab,.sim,.qrbox{grid-template-columns:1fr}.cards4{grid-template-columns:repeat(2,1fr)}.cards3,.gallery{grid-template-columns:repeat(2,1fr)}.games{grid-template-columns:1fr}.links{display:none}.result-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.cards4,.cards3,.gallery,.result-grid{grid-template-columns:1fr}.hero{padding-top:38px}h1{font-size:40px}.board3d{width:290px;padding:14px}.sim-board{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -84,7 +89,7 @@ h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margi
 <nav class="nav">
 <div class="container navin">
  <div class="brand"><span class="atom">⚛</span> STEM зерттеушілер жолы</div>
- <div class="links"><a href="#about">Жоба</a><a href="#experiment">Эксперимент</a><a href="#practice">Практика</a><a href="#games">Ойындар</a><a href="#sim">Симулятор</a><a href="#results">Нәтижелер</a><a href="#qr">QR</a></div>
+ <div class="links"><a href="#about">Жоба</a><a href="#experiment">Эксперимент</a><a href="#practice">Практика</a><a href="#games">Ойындар</a><a href="#sim">Симулятор</a><a href="#games">Ойындар</a><a href="#survey">Сауалнама</a><a href="#my-result">Менің нәтижем</a><a href="#teacher">Мұғалім панелі</a><a href="#qr">QR</a></div>
  <button class="btn primary" onclick="openPresentation()">▶ Презентация</button>
 </div>
 </nav>
@@ -219,26 +224,57 @@ h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margi
     <tr><td>4. Ретін тап</td><td id="r4"></td></tr>
    </tbody>
   </table></div>
+  <div class="notice" style="margin-top:14px"><b>Жеке нәтиже кодың:</b> <span id="studentAccessCode" style="font-size:22px;font-weight:900;letter-spacing:3px">—</span><br><small>Бұл кодты сақтап қой. Кейін «Менің нәтижем» бөлімінен өз нәтижеңді көре аласың.</small></div>
   <p id="rSaved" style="color:var(--green);font-weight:800;margin:14px 0 0">⏳ Сақталуда...</p>
-  <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="restartAll()">🔄 Жаңа оқушы / қайта ойнау</button><button class="btn secondary" onclick="exportCSV()">⬇ Нәтижелерді CSV жүктеу (мұғалімге)</button></div>
+  <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="restartAll()">🔄 Жаңа оқушы / қайта ойнау</button></div>
  </div>
 
- <div class="card" style="margin-top:20px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-   <div>
-    <h3 style="margin:0">Сақталған нәтижелер <span class="sync-pill" id="syncStatus">Жүктелуде...</span></h3>
-   </div>
-   <div class="actions">
-    <button class="btn secondary" onclick="renderHistory()" style="padding:8px 13px;font-size:13px">🔄 Жаңарту</button>
-    <button class="btn secondary" onclick="exportCSV()" style="padding:8px 13px;font-size:13px">⬇ CSV жүктеу</button>
+
+</section>
+
+<section id="my-result" class="section">
+ <div class="container">
+  <div class="section-head"><div><span class="kicker">ЖЕКЕ КАБИНЕТ</span><h2>Менің нәтижем</h2></div><p>Ойын аяқталған соң алған жеке кодыңды енгіз. Нәтижеңді тек осы код арқылы қарай аласың.</p></div>
+  <div class="card" style="max-width:720px;margin:auto">
+   <label for="lookupCode"><b>Жеке нәтиже коды</b></label>
+   <div class="actions" style="margin-top:8px"><input id="lookupCode" placeholder="Мысалы: A1B2C3D4" maxlength="12" style="flex:1;min-width:180px;padding:12px;border:1px solid var(--line);border-radius:12px;text-transform:uppercase"><button class="btn primary" onclick="lookupMyResult()">Нәтижені көру</button></div>
+   <p id="lookupStatus" aria-live="polite"></p>
+   <div id="myResultCard" style="display:none;margin-top:18px">
+    <div class="result-grid" style="grid-template-columns:repeat(2,1fr)"><div class="metric"><b id="myName">—</b><span>Оқушы</span></div><div class="metric"><b id="myScore">—</b><span>Ұпай</span></div></div>
+    <p id="myDate" style="color:var(--muted)"></p>
+    <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Ойын</th><th>Нәтиже</th></tr></thead><tbody id="myGames"></tbody></table></div>
+    <p id="mySurveyState" style="font-weight:800"></p>
    </div>
   </div>
-  <div class="table-wrap"><table style="min-width:640px">
-   <thead><tr><th>Күні</th><th>Оқушы</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Ұпай</th></tr></thead>
-   <tbody id="historyBody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Әзірше нәтиже жоқ</td></tr></tbody>
-  </table></div>
  </div>
-</div>
+</section>
+
+<section id="teacher" class="section alt">
+ <div class="container">
+  <div class="section-head"><div><span class="kicker">ТЕК МҰҒАЛІМГЕ</span><h2>Мұғалімнің басқару панелі</h2></div><p>Құпиясөз арқылы кіріп, ойын нәтижелері мен сауалнама қорытындысын көр.</p></div>
+  <div class="card" style="max-width:850px;margin:auto">
+   <div id="teacherLogin">
+    <label for="teacherPassword"><b>Мұғалім құпиясөзі</b></label>
+    <div class="actions" style="margin-top:8px"><input id="teacherPassword" type="password" placeholder="Құпиясөзді енгіз" style="flex:1;min-width:180px;padding:12px;border:1px solid var(--line);border-radius:12px"><button class="btn primary" onclick="loadTeacherDashboard()">Кіру</button></div>
+    <p id="teacherStatus" aria-live="polite"></p>
+   </div>
+   <div id="teacherDashboard" style="display:none">
+    <div class="actions" style="justify-content:space-between;align-items:center"><b>Жалпы статистика</b><button class="btn secondary" onclick="loadTeacherDashboard()">↻ Жаңарту</button></div>
+    <div class="result-grid" style="margin-top:14px">
+     <div class="metric"><b id="statStudents">0</b><span>Ойын қатысушысы</span></div>
+     <div class="metric"><b id="statAverage">0</b><span>Орташа ұпай</span></div>
+     <div class="metric"><b id="statSurveys">0</b><span>Сауалнама</span></div>
+     <div class="metric"><b id="statCompletion">0%</b><span>Сауалнама қамтуы</span></div>
+    </div>
+    <h3 style="margin-top:26px">Оқушылардың ойын нәтижелері</h3>
+    <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Оқушы</th><th>1-ойын</th><th>2-ойын</th><th>3-ойын</th><th>4-ойын</th><th>Ұпай</th></tr></thead><tbody id="teacherResultsBody"></tbody></table></div>
+    <h3 style="margin-top:26px">Ойындар бойынша орташа көрсеткіш</h3><div id="gameStats" class="game-stats"></div>
+    <h3 style="margin-top:26px">Сауалнама жауаптары</h3>
+    <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Оқушы</th><th>Қызықты болды ма?</th><th>Түсінікті болды ма?</th><th>Түсінуіне көмектесті ме?</th><th>Қайта қолданғысы келе ме?</th><th>Пікір</th></tr></thead><tbody id="teacherSurveyBody"></tbody></table></div>
+    <div class="actions" style="margin-top:16px"><button class="btn secondary" onclick="exportTeacherCSV('results')">⬇ Ойын нәтижелерін CSV</button><button class="btn secondary" onclick="exportTeacherCSV('surveys')">⬇ Сауалнаманы CSV</button><button class="btn secondary" onclick="teacherLogout()">Шығу</button></div>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section id="sim" class="section">
@@ -283,7 +319,7 @@ h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margi
    </tbody>
   </table>
  </div>
- <h3 style="margin-top:28px">Сауалнамаға арналған орын</h3>
+ <h3 style="margin-top:28px">Оқушы сауалнамасы</h3><p style="color:var(--muted)">Сауалнама жеке бөлімде толтырылады. Жауаптар мұғалім панеліндегі статистикаға автоматты түрде қосылады.</p>
  <div class="table-wrap">
   <table>
    <thead><tr><th>Сұрақ</th><th>Иә</th><th>Кейде / Білмеймін</th><th>Жоқ</th></tr></thead>
@@ -388,6 +424,8 @@ function checkName(){
 }
 function startGames(){
  student=studentName.value.trim();
+ currentAccessCode=makeAccessCode();
+ document.getElementById("studentAccessCode").textContent=currentAccessCode;
  started=true;finished=false;score=0;
  scoreEl().textContent=0; doneCount.textContent=0;
  for(let k in done)done[k]=false;
@@ -418,7 +456,8 @@ async function finishGames(){
  resultCard.style.display='block';
  resultCard.scrollIntoView({behavior:'smooth'});
  await saveResult(student,score,{g1:allOk.tf,g2:allOk.match,g3:allOk.station,g4:allOk.order});
- await renderHistory();
+ document.getElementById("surveyName").value=student;
+ document.getElementById("surveyCode").value=currentAccessCode;
 }
 function mark(v){return v?'<b style="color:var(--green)">✅ Дұрыс</b>':'<b style="color:#c0504a">❌ Қате</b>'}
 
@@ -477,84 +516,119 @@ function checkOrder(){
  else markDone('order',false);
 } resetOrder();
 
-// ===== Ортақ бұлттық база (Google Sheets) + резервтік localStorage =====
+// ===== Қауіпсіз жеке нәтиже және Google Sheets API =====
 let cachedRows=[];
+let cachedSurveys=[];
+let teacherPasswordSession='';
+let currentAccessCode='';
+
+function makeAccessCode(){return Math.random().toString(36).slice(2,6).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase()}
+async function apiPost(payload){
+ if(!SCRIPT_URL)throw new Error('Google Apps Script сілтемесі енгізілмеген.');
+ const response=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+ const data=await response.json();
+ if(!response.ok||data.ok===false)throw new Error(data.message||'Сервер қатесі');
+ return data;
+}
+async function apiGet(params){
+ const url=SCRIPT_URL+'?'+new URLSearchParams(params).toString();
+ const response=await fetch(url);
+ const data=await response.json();
+ if(!response.ok||data.ok===false)throw new Error(data.message||'Сервер қатесі');
+ return data;
+}
 async function saveResult(name,sc,per){
- const item={date:new Date().toLocaleString('kk-KZ'),name,score:sc,g1:per.g1,g2:per.g2,g3:per.g3,g4:per.g4};
- let local=JSON.parse(localStorage.getItem('stem_results')||'[]');
- local.push(item);
- localStorage.setItem('stem_results',JSON.stringify(local));
-
- if(!SCRIPT_URL){
-  rSaved.textContent='✅ Нәтиже осы құрылғыда сақталды (ортақ база қосылмаған)';
-  return;
- }
+ const item={action:'saveResult',date:new Date().toLocaleString('kk-KZ'),name,score:sc,maxScore:11,accessCode:currentAccessCode,g1:per.g1,g2:per.g2,g3:per.g3,g4:per.g4};
  try{
-  await fetch(SCRIPT_URL,{
-   method:'POST',
-   headers:{'Content-Type':'text/plain;charset=utf-8'},
-   body:JSON.stringify(item)
-  });
-  rSaved.textContent='✅ Нәтиже ортақ Google Кесте базасына сәтті сақталды!';
+  const data=await apiPost(item);
+  rSaved.textContent='✅ Нәтиже ортақ базаға сақталды.';
+  return data;
  }catch(e){
-  rSaved.textContent='⚠️ Интернет әлсіз болды, нәтиже құрылғы жадына сақталды.';
+  rSaved.textContent='⚠️ Ортақ базаға сақтау сәтсіз: '+e.message+' Мұғалімге хабарла.';
+  console.error(e);
  }
 }
-
-async function renderHistory(){
- if(!SCRIPT_URL){
-  syncStatus.textContent='Локальді режим';
-  syncStatus.style.background='#fff8e7';
-  syncStatus.style.color='#715a28';
-  cachedRows=JSON.parse(localStorage.getItem('stem_results')||'[]');
-  drawTable(cachedRows);
-  return;
- }
- syncStatus.textContent='Жүктелуде...';
+async function submitSurvey(){
+ const name=document.getElementById('surveyName').value.trim();
+ const code=document.getElementById('surveyCode').value.trim().toUpperCase();
+ const answers=[];
+ for(let i=1;i<=4;i++){const selected=document.querySelector('input[name="sq'+i+'"]:checked');if(!selected){document.getElementById('surveyStatus').textContent='Барлық 4 сұраққа жауап бер.';return;}answers.push(selected.value)}
+ const status=document.getElementById('surveyStatus');
+ if(name.length<3||code.length<6){status.textContent='Аты-жөнің мен ойыннан алған жеке кодыңды енгіз.';return;}
+ status.textContent='Жіберілуде...';
  try{
-  const res=await fetch(SCRIPT_URL);
-  const data=await res.json();
-  cachedRows=Array.isArray(data)?data:[];
-  syncStatus.textContent='☁️ Ортақ база ('+cachedRows.length+' оқушы)';
-  syncStatus.style.background='#e8f7e9';
-  syncStatus.style.color='var(--green)';
-  drawTable(cachedRows);
- }catch(e){
-  syncStatus.textContent='Офлайн режим';
-  cachedRows=JSON.parse(localStorage.getItem('stem_results')||'[]');
-  drawTable(cachedRows);
- }
+  await apiPost({action:'saveSurvey',name,accessCode:code,q1:answers[0],q2:answers[1],q3:answers[2],q4:answers[3],comment:document.getElementById('surveyComment').value.trim()});
+  status.textContent='✅ Сауалнама қабылданды. Рақмет!';
+ }catch(e){status.textContent='⚠️ Жіберу мүмкін болмады: '+e.message;}
 }
+async function lookupMyResult(){
+ const code=document.getElementById('lookupCode').value.trim().toUpperCase();
+ const status=document.getElementById('lookupStatus');
+ document.getElementById('myResultCard').style.display='none';
+ if(code.length<6){status.textContent='Жеке кодты толық енгіз.';return;}
+ status.textContent='Нәтиже ізделуде...';
+ try{
+  const data=await apiGet({action:'student',code});
+  const r=data.result;
+  if(!r){status.textContent='Бұл код бойынша нәтиже табылмады. Кодты тексер.';return;}
+  document.getElementById('myName').textContent=r.name;
+  document.getElementById('myScore').textContent=r.score+' / '+(r.maxScore||11);
+  document.getElementById('myDate').textContent='Орындалған күні: '+r.date;
+  document.getElementById('myGames').innerHTML=[1,2,3,4].map((n)=>'<tr><td>'+n+'-ойын</td><td>'+(r['g'+n]?'✅ Дұрыс':'❌ Қате')+'</td></tr>').join('');
+  document.getElementById('mySurveyState').textContent=data.survey?'✅ Сауалнама тапсырылған':'Сауалнама әлі тапсырылмаған';
+  document.getElementById('myResultCard').style.display='block';status.textContent='';
+ }catch(e){status.textContent='⚠️ Нәтижені жүктеу мүмкін болмады: '+e.message;}
+}
+async function loadTeacherDashboard(){
+ const pass=document.getElementById('teacherPassword').value||teacherPasswordSession;
+ const status=document.getElementById('teacherStatus');
+ if(!pass){status.textContent='Құпиясөзді енгіз.';return;}
+ status.textContent='Деректер жүктелуде...';
+ try{
+  const data=await apiPost({action:'teacherData',password:pass});
+  teacherPasswordSession=pass;
+  cachedRows=data.results||[];cachedSurveys=data.surveys||[];
+  renderTeacherDashboard();
+  document.getElementById('teacherLogin').style.display='none';
+  document.getElementById('teacherDashboard').style.display='block';
+  status.textContent='';
+ }catch(e){status.textContent='⛔ '+e.message;}
+}
+function renderTeacherDashboard(){
+ const total=cachedRows.length;
+ const avg=total?cachedRows.reduce((a,r)=>a+Number(r.score||0),0)/total:0;
+ document.getElementById('statStudents').textContent=total;
+ document.getElementById('statAverage').textContent=avg.toFixed(1)+' / 11';
+ document.getElementById('statSurveys').textContent=cachedSurveys.length;
+ document.getElementById('statCompletion').textContent=total?Math.round(cachedSurveys.length/total*100)+'%':'0%';
+ document.getElementById('teacherResultsBody').innerHTML=total?[...cachedRows].reverse().map(r=>'<tr><td>'+esc(r.date)+'</td><td><b>'+esc(r.name)+'</b></td>'+[1,2,3,4].map(n=>'<td>'+(r['g'+n]?'✅':'❌')+'</td>').join('')+'<td><b>'+esc(r.score)+' / 11</b></td></tr>').join(''):'<tr><td colspan="7">Әзірге нәтиже жоқ</td></tr>';
+ const labels=['1-ойын','2-ойын','3-ойын','4-ойын'];
+ document.getElementById('gameStats').innerHTML=labels.map((label,i)=>{const key='g'+(i+1),count=cachedRows.filter(r=>r[key]===true||String(r[key]).toLowerCase()==='true').length,pct=total?Math.round(count/total*100):0;return '<div class="game-stat-row"><b>'+label+'</b><div class="game-stat-track"><div class="game-stat-fill" style="width:'+pct+'%"></div></div><span>'+pct+'%</span></div>'}).join('');
+ document.getElementById('teacherSurveyBody').innerHTML=cachedSurveys.length?[...cachedSurveys].reverse().map(r=>'<tr><td>'+esc(r.date)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.q1)+'</td><td>'+esc(r.q2)+'</td><td>'+esc(r.q3)+'</td><td>'+esc(r.q4)+'</td><td>'+esc(r.comment||'—')+'</td></tr>').join(''):'<tr><td colspan="7">Әзірге сауалнама жоқ</td></tr>';
+}
+function teacherLogout(){teacherPasswordSession='';document.getElementById('teacherPassword').value='';document.getElementById('teacherDashboard').style.display='none';document.getElementById('teacherLogin').style.display='block';document.getElementById('teacherStatus').textContent='Жүйеден шықтың.'}
+function exportTeacherCSV(type){
+ const data=type==='results'?cachedRows:cachedSurveys;if(!data.length){alert('Жүктейтін дерек жоқ');return;}
+ const headers=type==='results'?['Күні','Оқушы','Код','1-ойын','2-ойын','3-ойын','4-ойын','Ұпай']:['Күні','Оқушы','1-сұрақ','2-сұрақ','3-сұрақ','4-сұрақ','Пікір'];
+ const rows=data.map(r=>type==='results'?[r.date,r.name,r.accessCode,r.g1?'Дұрыс':'Қате',r.g2?'Дұрыс':'Қате',r.g3?'Дұрыс':'Қате',r.g4?'Дұрыс':'Қате',r.score]:[r.date,r.name,r.q1,r.q2,r.q3,r.q4,r.comment]);
+ const csv='\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=type==='results'?'stem_oyin_natizheleri.csv':'stem_sauалнама.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
-function drawTable(all){
- if(!all.length){
-  historyBody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted)">Әзірше нәтиже жоқ</td></tr>';
-  return;
- }
- historyBody.innerHTML=[...all].reverse().map(r=>
-  '<tr><td>'+esc(r.date)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+(r.g1?'✅':'❌')+'</td><td>'+(r.g2?'✅':'❌')+'</td><td>'+(r.g3?'✅':'❌')+'</td><td>'+(r.g4?'✅':'❌')+'</td><td><b>'+esc(r.score)+' / 11</b></td></tr>'
- ).join('');
-}
-function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
-function exportCSV(){
- let all=cachedRows.length?cachedRows:JSON.parse(localStorage.getItem('stem_results')||'[]');
- if(!all.length){alert('Сақталған нәтиже жоқ');return}
- let rows=[['Күні','Оқушы','1-ойын','2-ойын','3-ойын','4-ойын','Ұпай']].concat(all.map(r=>[r.date,r.name,r.g1?'Дұрыс':'Қате',r.g2?'Дұрыс':'Қате',r.g3?'Дұрыс':'Қате',r.g4?'Дұрыс':'Қате',r.score]));
- let csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='stem_oyin_natizheleri.csv';a.click();
-}
 function restartAll(){
  studentName.value='';studentName.disabled=false;studentCard.style.opacity=1;checkName();
  gamesLock.style.opacity=.45;gamesLock.style.pointerEvents='none';gamesLock.style.filter='grayscale(.4)';
  started=false;finished=false;score=0;scoreEl().textContent=0;doneCount.textContent=0;
- ti=0;si=0;stCorrect=0;matchedCount=0;
+ ti=0;si=0;stCorrect=0;matchedCount=0;currentAccessCode='';student=null;
  tfState[0]=tfState[1]=tfState[2]=null;
  for(let k in done)done[k]=false;for(let k in allOk)allOk[k]=false;
  tfText.textContent=tf[0][0];stationQ.textContent=stationQs[0][0];
  document.querySelectorAll('.game .option').forEach(x=>x.classList.remove('correct','wrong'));
  document.querySelectorAll('.game-badge').forEach(b=>b.textContent='');
  matchMsg.textContent='';initMatch();resetOrder();
+ document.getElementById('studentAccessCode').textContent='—';
  resultCard.style.display='none';
  document.getElementById('games').scrollIntoView({behavior:'smooth'});
 }
@@ -584,8 +658,7 @@ function renderPres(){presContent.innerHTML='<span class="kicker" style="backgro
 function presNext(){pi=Math.min(pres.length-1,pi+1);renderPres()}function presPrev(){pi=Math.max(0,pi-1);renderPres()}
 document.addEventListener('keydown',e=>{if(!presentation.classList.contains('show'))return;if(e.key==='ArrowRight')presNext();if(e.key==='ArrowLeft')presPrev();if(e.key==='Escape')closePresentation()});
 
-// Бет ашылғанда ортақ базадағы нәтижелерді бірден жүктеу
-renderHistory();
+// Мұғалімнің деректері тек құпиясөз дұрыс енгізілгеннен кейін жүктеледі.
 </script>
 </body>
 </html>
