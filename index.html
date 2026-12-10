@@ -226,10 +226,33 @@ h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-1.7px;margi
   </table></div>
   <div class="notice" style="margin-top:14px"><b>Жеке нәтиже кодың:</b> <span id="studentAccessCode" style="font-size:22px;font-weight:900;letter-spacing:3px">—</span><br><small>Бұл кодты сақтап қой. Кейін «Менің нәтижем» бөлімінен өз нәтижеңді көре аласың.</small></div>
   <p id="rSaved" style="color:var(--green);font-weight:800;margin:14px 0 0">⏳ Сақталуда...</p>
-  <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="restartAll()">🔄 Жаңа оқушы / қайта ойнау</button></div>
+  <div class="actions" style="margin-top:14px"><a class="btn primary" href="#survey">📝 Сауалнамаға өту</a><button class="btn secondary" onclick="restartAll()">🔄 Жаңа оқушы / қайта ойнау</button></div>
  </div>
 
 
+</section>
+
+
+<section id="survey" class="section alt">
+ <div class="container">
+  <div class="section-head">
+   <div><span class="kicker">ОЙЫННАН КЕЙІНГІ КЕРІ БАЙЛАНЫС</span><h2>Оқушы сауалнамасы</h2></div>
+   <p>Ойынның барлық 4 тапсырмасын аяқтағаннан кейін сауалнамаға жауап бер. Жауаптарың Google Sheets-ке сақталып, мұғалім панелінде көрінеді.</p>
+  </div>
+  <div class="card" style="max-width:820px;margin:auto">
+   <div class="notice" style="margin-bottom:16px"><b>Нұсқаулық:</b> Әр сұраққа бір жауап таңда. Ойын аяқталған соң аты-жөнің мен жеке кодың автоматты түрде толтырылады. Жеке кодыңды өзгертпе.</div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+    <div><label for="surveyName"><b>Оқушының аты-жөні</b></label><input id="surveyName" type="text" autocomplete="name" placeholder="Ойыннан кейін автоматты толтырылады" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px"></div>
+    <div><label for="surveyCode"><b>Жеке нәтиже коды</b></label><input id="surveyCode" type="text" maxlength="12" placeholder="Ойыннан кейін автоматты толтырылады" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px;text-transform:uppercase"></div>
+   </div>
+   <div class="survey-question"><h3>1. STEM ойыны саған қызықты болды ма?</h3><label><input type="radio" name="sq1" value="Иә"> Иә</label><label><input type="radio" name="sq1" value="Жартылай"> Жартылай</label><label><input type="radio" name="sq1" value="Жоқ"> Жоқ</label></div>
+   <div class="survey-question"><h3>2. Ойын тапсырмалары түсінікті болды ма?</h3><label><input type="radio" name="sq2" value="Иә"> Иә</label><label><input type="radio" name="sq2" value="Жартылай"> Жартылай</label><label><input type="radio" name="sq2" value="Жоқ"> Жоқ</label></div>
+   <div class="survey-question"><h3>3. Ойын жаратылыстану тақырыптарын жақсырақ түсінуге көмектесті ме?</h3><label><input type="radio" name="sq3" value="Иә"> Иә</label><label><input type="radio" name="sq3" value="Жартылай"> Жартылай</label><label><input type="radio" name="sq3" value="Жоқ"> Жоқ</label></div>
+   <div class="survey-question"><h3>4. Осындай STEM ойынын қайта ойнағың келе ме?</h3><label><input type="radio" name="sq4" value="Иә"> Иә</label><label><input type="radio" name="sq4" value="Мүмкін"> Мүмкін</label><label><input type="radio" name="sq4" value="Жоқ"> Жоқ</label></div>
+   <div style="margin-top:16px"><label for="surveyComment"><b>Қосымша пікірің (міндетті емес)</b></label><textarea id="surveyComment" rows="3" placeholder="Ойынның несі ұнады? Нені жақсартуға болады?" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px;resize:vertical"></textarea></div>
+   <div class="actions" style="margin-top:18px;align-items:center"><button class="btn primary" id="submitSurveyBtn" onclick="submitSurvey()">📨 Сауалнаманы жіберу</button><span id="surveyStatus" role="status" aria-live="polite" style="font-weight:800"></span></div>
+  </div>
+ </div>
 </section>
 
 <section id="my-result" class="section">
@@ -458,6 +481,7 @@ async function finishGames(){
  await saveResult(student,score,{g1:allOk.tf,g2:allOk.match,g3:allOk.station,g4:allOk.order});
  document.getElementById("surveyName").value=student;
  document.getElementById("surveyCode").value=currentAccessCode;
+ document.getElementById("surveyStatus").textContent='Ойын аяқталды. Енді сауалнамаға жауап бер.';
 }
 function mark(v){return v?'<b style="color:var(--green)">✅ Дұрыс</b>':'<b style="color:#c0504a">❌ Қате</b>'}
 
@@ -555,11 +579,17 @@ async function submitSurvey(){
  for(let i=1;i<=4;i++){const selected=document.querySelector('input[name="sq'+i+'"]:checked');if(!selected){document.getElementById('surveyStatus').textContent='Барлық 4 сұраққа жауап бер.';return;}answers.push(selected.value)}
  const status=document.getElementById('surveyStatus');
  if(name.length<3||code.length<6){status.textContent='Аты-жөнің мен ойыннан алған жеке кодыңды енгіз.';return;}
+ const button=document.getElementById('submitSurveyBtn');
  status.textContent='Жіберілуде...';
+ if(button)button.disabled=true;
  try{
   await apiPost({action:'saveSurvey',name,accessCode:code,q1:answers[0],q2:answers[1],q3:answers[2],q4:answers[3],comment:document.getElementById('surveyComment').value.trim()});
-  status.textContent='✅ Сауалнама қабылданды. Рақмет!';
- }catch(e){status.textContent='⚠️ Жіберу мүмкін болмады: '+e.message;}
+  status.textContent='✅ Сауалнама қабылданды. Жауаптарың Google Sheets-ке сақталды. Рақмет!';
+  document.getElementById('mySurveyState').textContent='✅ Сауалнама тапсырылған';
+ }catch(e){
+  status.textContent='⚠️ Жіберу мүмкін болмады: '+e.message;
+  if(button)button.disabled=false;
+ }
 }
 async function lookupMyResult(){
  const code=document.getElementById('lookupCode').value.trim().toUpperCase();
